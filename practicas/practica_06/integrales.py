@@ -1,4 +1,4 @@
-"""Integración numérica aplicada a tres problemas de física."""
+"""Integración numérica aplicada a tres problemas de física. ESTE ES EL QUE ENTREGO"""
 
 
 from pathlib import Path
