@@ -1,7 +1,7 @@
 """Aplicaciones de ceros de polinomios a problemas de física.
 
 Las evaluaciones de Hermite y de la cadena usan recurrencias para evitar
-la pérdida de precisión de formar y evaluar coeficientes grandes.
+la pérdida de precisión de formar y evaluar coeficientes grandes. ESTE ES EL QUE ENTREGO
 """
 
 
