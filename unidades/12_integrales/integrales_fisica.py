@@ -209,7 +209,7 @@ if __name__ == "__main__":
     _tabla_placa()
 
 
-# Respuestas 
+# Respuestas
 #
 # Ejercicio 1:
 # 1. Ambos errores son O(h^2), pero sus constantes tienen signo opuesto;
