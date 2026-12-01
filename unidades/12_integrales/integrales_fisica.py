@@ -1,5 +1,13 @@
 """Integración numérica aplicada a tres problemas de física."""
 
+# Permite ejecutar este archivo y las pruebas desde cualquier carpeta del repo.
+from pathlib import Path
+import sys
+
+_RAIZ_PROYECTO = Path(__file__).resolve().parents[2]
+if str(_RAIZ_PROYECTO) not in sys.path:
+    sys.path.insert(0, str(_RAIZ_PROYECTO))
+
 from fiscomp.funciones_especiales import (
     PI, coseno, exponencial, ln, raiz_cuadrada, seno,
 )
@@ -8,6 +16,7 @@ from fiscomp.integrales import (
 )
 
 
+# Ejercicio 1a: regla compuesta del punto medio.
 def punto_medio(f, a, b, n):
     """Regla compuesta del punto medio con n puntos de malla."""
     if n < 2:
@@ -16,6 +25,7 @@ def punto_medio(f, a, b, n):
     return h * sum(f(a + (i + 0.5) * h) for i in range(n - 1))
 
 
+# Ejercicio 1b: trapecio adaptativo sin repetir evaluaciones.
 def trapecio_adaptativo(f, a, b, kmax=20, tol=1e-12):
     """Trapecio adaptativo que evalúa solo nodos nuevos en cada refinamiento."""
     n = 3
@@ -32,6 +42,7 @@ def trapecio_adaptativo(f, a, b, kmax=20, tol=1e-12):
     return None, n
 
 
+# Ejercicio 1c: período del péndulo mediante K(A).
 def periodo_pendulo(theta0, n=20):
     """Cociente T/T0 usando la integral elíptica completa K(A)."""
     A = seno(theta0 / 2.0)
@@ -42,6 +53,7 @@ def periodo_pendulo(theta0, n=20):
     return 2.0 * K / PI
 
 
+# Ejercicio 1d: período con la integral original y punto medio.
 def periodo_directo(theta0, n):
     """Cociente T/T0 integrando directamente en theta con punto medio."""
     c0 = coseno(theta0)
@@ -52,6 +64,7 @@ def periodo_directo(theta0, n):
     return raiz_cuadrada(2.0) * integral / PI
 
 
+# Ejercicio 2a: integrando de Debye en forma estable.
 def integrando_debye(x):
     """Forma estable de x^4 exp(x)/(exp(x)-1)^2 para x >= 0."""
     if x == 0.0:
@@ -60,6 +73,7 @@ def integrando_debye(x):
     return x**4 * emx / (1.0 - emx)**2
 
 
+# Ejercicio 2b: integral de Debye hasta infinito con cambio de variable.
 def integral_debye_infinita(n):
     """Integral de Debye hasta infinito con el cambio u=1/(1+x)."""
     def transformado(u):
@@ -72,11 +86,27 @@ def integral_debye_infinita(n):
     return gauss_legendre(transformado, 0.0, 1.0, n)
 
 
+# Ejercicio 2c: capacidad calorífica para t=T/Theta_D.
 def capacidad_debye(t, n=40):
     """C_V/(3Nk_B) para t=T/Theta_D."""
     return 3.0*t**3*gauss_legendre(integrando_debye, 0.0, 1.0/t, n)
 
 
+# Ejercicio 2a: comparar la fórmula directa con la forma estable.
+def _tabla_debye_2a():
+    print("\n--- 2a. Integrando de Debye: fórmula directa y forma estable ---")
+    print(f"{'x':>12} {'fórmula directa':>24} {'forma estable':>20}")
+    for x in (0.0, 1e-8, 800.0):
+        try:
+            e = exponencial(x)
+            directo = x**4 * e / (e - 1.0)**2
+            directo_txt = f"{directo:.8g}"
+        except (ZeroDivisionError, OverflowError) as exc:
+            directo_txt = type(exc).__name__
+        print(f"{x:12.4g} {directo_txt:>24} {integrando_debye(x):20.8g}")
+
+
+# Ejercicio 3a: cuadratura de Gauss-Legendre bidimensional.
 def gauss_legendre_2d(f, a, b, c, d, n):
     """Cuadratura tensorial de Gauss-Legendre en [a,b] x [c,d]."""
     nodos, pesos = gauss_legendre_parametros(n)
@@ -90,6 +120,7 @@ def gauss_legendre_2d(f, a, b, c, d, n):
     return hx*hy*suma
 
 
+# Ejercicio 3a: potencial de la placa para z distinto de cero.
 def potencial_placa(z, n=20):
     """V(z)/(k sigma) para la placa cuadrada [-1,1] x [-1,1]."""
     return gauss_legendre_2d(
@@ -98,6 +129,7 @@ def potencial_placa(z, n=20):
     )
 
 
+# Ejercicio 3c: potencial central en coordenadas polares.
 def potencial_placa_centro(n):
     """Potencial en el centro calculado en coordenadas polares."""
     return 8.0 * gauss_legendre(
@@ -107,6 +139,7 @@ def potencial_placa_centro(n):
     )
 
 
+# Auxiliar del ejercicio 1b: contar llamadas a la función integrando.
 class ContarEvaluaciones:
     """Envuelve una función y cuenta cuántas veces se evalúa."""
     def __init__(self, funcion):
@@ -118,6 +151,7 @@ class ContarEvaluaciones:
         return self.funcion(x)
 
 
+# Ejercicio 1a: tabla de errores de punto medio y trapecio.
 def _tabla_punto_medio():
     print("\n--- 1a. Punto medio y trapecio: potencial de la varilla ---")
     exacto = ln(1.0 + raiz_cuadrada(2.0))
@@ -129,6 +163,7 @@ def _tabla_punto_medio():
         print(f"{n:7d} {em:20.6e} {et:18.6e} {et/em:12.6f}")
 
 
+# Ejercicio 1b: tabla de evaluaciones de los dos trapecios adaptativos.
 def _tabla_adaptativa():
     print("\n--- 1b. Trapecio adaptativo: evaluaciones ---")
     A = seno(PI/6.0)
@@ -146,6 +181,7 @@ def _tabla_adaptativa():
               f"incremental=({v2:.15g}, n={n2}, eval={c2.evaluaciones})")
 
 
+# Ejercicios 1c y 1d: tablas del período y su convergencia.
 def _tabla_pendulo():
     print("\n--- 1c. Período del péndulo, T/T0 ---")
     print(f"{'theta0':>8} {'n=10':>16} {'n=40':>16} {'aprox. pequeña':>18}")
@@ -165,6 +201,7 @@ def _tabla_pendulo():
         previo, n_previo = error, n
 
 
+# Ejercicios 2b y 2c: tablas de integrales y capacidad de Debye.
 def _tabla_debye():
     exacta = 4.0*PI**4/15.0
     print("\n--- 2b. Integral de Debye hasta infinito ---")
@@ -181,6 +218,7 @@ def _tabla_debye():
           3.0*1e-6*integral_debye_infinita(80))
 
 
+# Ejercicio 3b y 3c: expansión lejana y comparación en el centro.
 def _tabla_placa():
     print("\n--- 3b. Potencial de la placa ---")
     print(f"{'z':>10} {'V(z)':>18} {'4/z':>18} {'z^3(V-4/z)':>18}")
@@ -199,51 +237,106 @@ def _tabla_placa():
         print(f"       polar={polar:.12g}, error={abs(polar-exacto):.3e}")
 
 
+# Ejercicio 3a: ejemplo de la integral 2D y del potencial de la placa.
+def _tabla_placa_3a():
+    print("\n--- 3a. Cuadratura 2D y potencial de la placa ---")
+    ejemplo = gauss_legendre_2d(lambda x, y: x*y, 0.0, 1.0, 0.0, 1.0, 4)
+    print(f"Integral de x*y en [0,1]x[0,1]: {ejemplo:.12g} (exacta: 0.25)")
+    print(f"Potencial de la placa en z=1: {potencial_placa(1.0, 20):.12g}")
+
+
 if __name__ == "__main__":
+    # Ejercicio 1a: punto medio y trapecio.
     _tabla_punto_medio()
+    # Ejercicio 1b: integración adaptativa y conteo de evaluaciones.
     _tabla_adaptativa()
+    # Ejercicios 1c y 1d: período del péndulo y convergencia directa.
     _tabla_pendulo()
-    print("\nDebye en x=0, 1e-8, 800:", integrando_debye(0.0),
-          integrando_debye(1e-8), integrando_debye(800.0))
+    # Ejercicio 2a: comportamiento numérico del integrando de Debye.
+    _tabla_debye_2a()
+    # Ejercicios 2b y 2c: integral infinita y capacidad calorífica.
     _tabla_debye()
+    # Ejercicio 3a: cuadratura 2D y potencial para z distinto de cero.
+    _tabla_placa_3a()
+    # Ejercicios 3b y 3c: límite lejano y potencial en el centro.
     _tabla_placa()
 
 
-# Respuestas
+# Respuestas a las preguntas
 #
-# Ejercicio 1:
-# 1. Ambos errores son O(h^2), pero sus constantes tienen signo opuesto;
-#    para esta función el error del trapecio tiene magnitud aproximadamente
-#    doble. La combinación (2*M + T)/3 cancela el término h^2 y da Simpson.
-# 2. La fórmula incremental evalúa f exactamente n veces; adaptativa vuelve
-#    a calcular nodos viejos. Para K, la extensión periódica del integrando
-#    es suave y el trapecio converge muy rápido en funciones periódicas.
-# 3. La aproximación de amplitud pequeña se mantiene dentro de 1% hasta
-#    alrededor de 105 grados (90 grados sí cumple y 120 no). Cuando theta0 tiende a pi, T diverge
-#    logarítmicamente. Cerca de 179 grados el pico de K es estrecho y n=10
-#    o 40 no lo resuelven bien.
-# 4. La integral directa tiene una singularidad integrable proporcional a
-#    (theta0-theta)^(-1/2), así que el trapecio evalúa infinito en el extremo.
-#    Punto medio evita el extremo pero converge como h^(1/2). El cambio dado
-#    transforma la integral en K(A), sin esa singularidad.
+# Ejercicio 1 — El período del péndulo
+# 1. Para n suficientemente grande, el cociente entre el error del
+#    trapecio y el del punto medio es aproximadamente 2. Ambos errores
+#    son de orden h^2: si D=f'(b)-f'(a), el error del trapecio es
+#    aproximadamente h^2 D/12 y el del punto medio es -h^2 D/24.
+#    Al combinarlos como (2*M + T)/3 se cancela el
+#    término proporcional a h^2; el resultado es la regla de Simpson,
+#    cuyo error dominante es de orden h^4.
+# 2. El método incremental ahorra aproximadamente n evaluaciones cuando
+#    n es grande: el método adaptativo ordinario vuelve a evaluar los
+#    nodos de mallas anteriores, mientras que el incremental evalúa cada
+#    nodo necesario una sola vez y termina con exactamente n llamadas.
+#    Para K(sin 30°), el integrando es suave y simétrico en [0, pi/2]. Su
+#    extensión periódica también es suave; por eso la regla del trapecio
+#    converge muy rápido y requiere pocos puntos.
+# 3. Según la tabla, la aproximación de amplitud pequeña tiene error
+#    inferior al 1 % a 90° y superior al 1 % a 120°; el límite está cerca
+#    de 105°. Cuando theta0 se acerca a 180°, el período crece sin límite
+#    (diverge logarítmicamente), porque el péndulo se aproxima a la
+#    posición inestable superior y tarda cada vez más en pasar por ella.
+#    En 179° el integrando de K presenta un pico muy estrecho cerca de
+#    phi=pi/2; las reglas de Gauss con 10 o 40 puntos no lo muestrean con
+#    suficiente resolución y sus resultados difieren.
+# 4. No se debe aplicar trapecio directamente porque el integrando de la
+#    fórmula original diverge en theta=theta0; evaluarlo en ese extremo
+#    produce un valor infinito. El punto medio evita evaluar el extremo,
+#    pero su error es de orden h^(1/2), ya que la singularidad se comporta
+#    como (theta0-theta)^(-1/2). El cambio de variable convierte la
+#    integral en K(A), cuyo integrando es finito para A<1, y elimina esa
+#    singularidad del intervalo de integración.
 #
-# Ejercicio 2:
-# 1. La fórmula original da 0/0 en cero y exp(x) puede desbordarse. Al
-#    multiplicar por exp(-2x) queda x^4 exp(-x)/(1-exp(-x))^2; el límite en
-#    cero es 0, pues el integrando se comporta como x^2.
-# 2. A temperatura alta C_V/(3Nk_B) tiende a 1. La ley t^3 tiene error
-#    menor a 1% hasta t aproximadamente 0.09; sustituir 1/t por infinito
-#    introduce una cola del orden de t^3 exp(-1/t) por un polinomio en 1/t.
-# 3. En [0,100] los nodos de Gauss son escasos cerca de x de orden unos
-#    pocos, donde se concentra la integral. El cambio u=1/(1+x) distribuye
-#    mejor la cuadratura y permite incluir la cola infinita.
+# Ejercicio 2 — La capacidad calorífica de Debye
+# 1. La fórmula directa produce 0/0 en x=0 y, para x grande, exp(x) puede
+#    desbordar la capacidad de un float. Multiplicando numerador y
+#    denominador por exp(-2x), se obtiene x^4 exp(-x)/(1-exp(-x))^2,
+#    que evita calcular exp(x). En x=0 se define el valor por continuidad:
+#    como exp(x)-1 es aproximadamente x, el integrando se comporta como
+#    x^2 y su límite es 0.
+# 2. Cuando t tiende a infinito (temperatura alta), el límite 1/t tiende
+#    a cero. Como el integrando de Debye se comporta como x^2 cerca de
+#    cero, la integral es aproximadamente (1/t)^3/3; al multiplicarla
+#    por 3t^3 se obtiene C_V/(3Nk_B) -> 1. La ley de bajas temperaturas
+#    tiene error menor al 1 % hasta aproximadamente t=0.09. Para t pequeño,
+#    sustituir 1/t por infinito agrega la cola 3t^3 integral_(1/t)^infinito
+#    f(x)dx. Como f(x) se comporta como x^4 exp(-x) para x grande, esa
+#    corrección es aproximadamente 3t^3 exp(-1/t) por un polinomio en
+#    1/t, y resulta exponencialmente pequeña.
+# 3. Con n=20 en [0,100], los nodos de Gauss se reparten por todo el
+#    intervalo largo; quedan pocos en la zona de x del orden de 1 a unos
+#    pocos, que es donde se concentra casi toda la integral. En el cambio
+#    u=1/(1+x), la integral infinita se transforma al intervalo [0,1] y
+#    los nodos se distribuyen de manera más apropiada para esa zona y su
+#    cola. Por eso integral_debye_infinita suele ser más precisa con los
+#    mismos n puntos cuando t=0.01.
 #
-# Ejercicio 3:
-# 1. Expandir da V=4/z - (1/(2z^3))*integral(x^2+y^2) dxdy + ...;
-#    esa integral vale 8/3, así que C=-4/3. Para z grande, V y 4/z casi
-#    coinciden y su resta pierde cifras significativas.
-# 2. Con n impar el nodo (0,0) aparece y causa división entre cero; con n
-#    par no cae exactamente allí. En cartesiano la convergencia es lenta
-#    debido a la singularidad integrable.
-# 3. En polares el jacobiano r cancela el factor 1/r. Queda
-#    8*integral_0^(pi/4) sec(theta)dtheta = 8 ln(1+sqrt(2)).
+# Ejercicio 3 — El potencial de una placa cargada
+# 1. Para z mucho mayor que las dimensiones de la placa, se expande
+#    1/sqrt(x^2+y^2+z^2) = 1/z - (x^2+y^2)/(2z^3) + ... . Al integrar
+#    sobre [-1,1]x[-1,1], el primer término da 4/z y el siguiente da
+#    C/z^3, con C=-1/2 integral integral (x^2+y^2) dxdy = -4/3.
+#    Para z muy grande, V y 4/z son casi iguales; al restarlos se pierden
+#    cifras significativas por cancelación numérica, aunque cada valor
+#    se haya calculado con buena precisión.
+# 2. Si n es impar, la cuadratura de Gauss incluye el nodo x=0 en cada
+#    dimensión. El par de nodos (0,0) hace que el integrando en z=0
+#    requiera dividir entre cero. Si n es par, ninguno de los nodos es
+#    cero y la suma puede calcularse, aunque aproxima una integral con
+#    singularidad y converge lentamente. En coordenadas cartesianas el
+#    error disminuye aproximadamente como 1/n, no con la rapidez que se
+#    observa para integrandos suaves.
+# 3. En coordenadas polares, el elemento de área es r dr dtheta y el
+#    integrando 1/r; el factor r del jacobiano cancela la singularidad.
+#    La integral radial queda integral_0^(1/cos(theta)) dr = sec(theta).
+#    Por simetría, el potencial total es 8 integral_0^(pi/4) sec(theta)
+#    dtheta. Una primitiva es ln(sec(theta)+tan(theta)); al evaluar los
+#    extremos se obtiene 8 ln(1+sqrt(2)).
