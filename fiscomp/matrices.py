@@ -78,6 +78,18 @@ class Matrix:
         """Representación bonita para impresión."""
         return "\n".join(["\t".join(map(str, row)) for row in self.data])
 
+    def __getitem__(self, i):
+        """Permite acceder a una fila con A[i] y a un elemento con A[i][j]."""
+        return self.data[i]
+
+    def __setitem__(self, i, row):
+        """Reemplaza una fila, conservando las dimensiones rectangulares."""
+        if len(row) != self.cols:
+            raise ValueError(
+                f"la fila debe tener {self.cols} elementos, no {len(row)}."
+            )
+        self.data[i] = list(row)
+
     def shape(self):
         """Devuelve la dimensión de la matriz como (filas, columnas)."""
         return (self.rows, self.cols)
