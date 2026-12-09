@@ -405,9 +405,9 @@ def _imprimir_respuestas():
           "en la sección titulada 'Ejercicio 3c'.")
 
     print("\nEjercicio 4 — Modos normales de la cadena")
-    print("1. Para N grande, lambda_1≈(pi/(N+1))^2 y "
-          "omega_1≈pi*sqrt(k/m)/(N+1). Con L=(N+1)a y "
-          "c=a*sqrt(k/m), resulta omega_1≈pi*c/L, la frecuencia "
+    print("1. Para N grande, lambda_1 aprox. (pi/(N+1))^2 y "
+          "omega_1 aprox. pi*sqrt(k/m)/(N+1). Con L=(N+1)a y "
+          "c=a*sqrt(k/m), resulta omega_1 aprox. pi*c/L, la frecuencia "
           "fundamental de una cuerda con extremos fijos.")
     print("2. Para N=25, en la salida QR fue más preciso: el error máximo "
           "fue aproximadamente 1.55e-14, frente a 8.29e-13 con Ridders. "
@@ -437,7 +437,7 @@ if __name__ == "__main__":
 # Ejercicio 1 — Nodos del oscilador armónico:
 # Pregunta 1. Con las cotas e intervalos indicados, Ridders funciona hasta
 #    n=21 y falla por primera vez en n=22. Para i=9, [4.4490, 4.9174] no
-#    cambia de signo. La décima raíz positiva, x≈4.939834, queda justo a la
+#    cambia de signo. La décima raíz positiva, x aprox. 4.939834, queda justo a la
 #    derecha del intervalo; al usar la cota inferior vecina como extremo,
 #    el intervalo deja de encerrar esa raíz.
 # Pregunta 2. Sí: los nodos calculados satisfacen |x|<sqrt(2n+1), por lo
@@ -486,9 +486,9 @@ if __name__ == "__main__":
 #       x^5-(3-mu)x^4+(3-2mu)x^3-mu*x^2+2mu*x-mu=0.
 #
 # Ejercicio 4 — Modos normales de la cadena:
-# Pregunta 1. Para N grande, lambda_1≈(pi/(N+1))^2 y
-#    omega_1≈pi*sqrt(k/m)/(N+1). Con L=(N+1)a y c=a*sqrt(k/m), esto da
-#    omega_1≈pi*c/L, la frecuencia fundamental de una cuerda con extremos
+# Pregunta 1. Para N grande, lambda_1 aprox. (pi/(N+1))^2 y
+#    omega_1 aprox. pi*sqrt(k/m)/(N+1). Con L=(N+1)a y c=a*sqrt(k/m), esto da
+#    omega_1 aprox. pi*c/L, la frecuencia fundamental de una cuerda con extremos
 #    fijos.
 # Pregunta 2. Para N=25, QR es más preciso en los valores calculados: el
 #    error máximo es aproximadamente 1.55e-14, frente a 8.29e-13 con

@@ -66,3 +66,22 @@ def ridders(f, x0, x1, kmax=200, tol=1e-8, imprimir=False):
             x0, f0 = x3, f3
         anterior = x3
     return None, kmax
+
+
+def secante(f, x0, x1, kmax=200, tol=1e-8, imprimir=False):
+    """Encuentra una raíz con el método de la secante.
+
+    Regresa (raíz, iteraciones), o (None, kmax) si no converge.
+    """
+    f0 = f(x0)
+    for k in range(1, kmax):
+        f1 = f(x1)
+        if f1 == f0:
+            raise ZeroDivisionError("la secante tiene pendiente cero")
+        x2 = x1 - f1 * (x1 - x0) / (f1 - f0)
+        if imprimir:
+            print(f"{k:3d} {x2:20.16g} {abs(x2-x1):12.4e} {abs(f(x2)):12.4e}")
+        if abs(x2 - x1) <= tol * max(1.0, abs(x2)):
+            return x2, k
+        x0, x1, f0 = x1, x2, f1
+    return None, kmax
